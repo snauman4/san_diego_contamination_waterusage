@@ -9,7 +9,7 @@ const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const monthName=ym=>MONTHS[+ym.slice(5,7)-1];
 const ymLabel=iso=>MONTHS[+iso.slice(5,7)-1]+' '+iso.slice(0,4);
-const INDOOR_STD=47; // gal/person/day, California indoor residential standard from 2025 (AB 1668 / SB 606)
+const INDOOR_STD=47; // gal/person/day, California indoor residential standard from 2025 (SB 1157)
 const TILES='https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}';
 const ATTR='Tiles © Esri — Esri, HERE, Garmin, OpenStreetMap contributors';
 const mkMap=(id,view,zoom)=>{const m=L.map(id,{scrollWheelZoom:false,zoomSnap:.25}).setView(view,zoom);

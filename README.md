@@ -42,7 +42,7 @@ Open `index.html` in a browser, or publish the folder with GitHub Pages. There i
 - Conductivity measures dissolved salts only. It does not measure bacteria, nutrients, or toxic chemicals.
 - Station averages mix seasons and sampling programs. They are a guide, not a regulatory ranking.
 - In this data, creek conductivity is *not* higher in the districts that use the most water per person (Spearman r about -0.4 across 17 districts). The page says so. Creek salinity depends on many other factors.
-- The 47 gal/person/day indoor standard comes from California AB 1668 / SB 606 (effective 2025).
+- The 47 gal/person/day indoor standard comes from California SB 1157 (2022), which updated AB 1668 / SB 606 (effective 2025; 42 from 2030).
 - The conductivity data-pull scripts are not included in this folder yet; `scripts/build_usage_data.py` is copied from the original project and expects its raw files.
 
 ## Publish with GitHub Pages

@@ -102,7 +102,7 @@ function showDetail(s){const d=$('#detail');
    ${s.suspect?`<div class="warn">⚠ <b>Flagged:</b> ${s.suspect} Residential and sector figures are hidden for this district.</div>`:''}
    ${s.name.startsWith('California American')?'<div class="warn">The state’s boundary layer outlines only the Coronado area for this system, while the usage data covers Cal-Am’s whole San Diego district.</div>':''}
    <p class="note">Data period ${ymLabel(s.period[0])} – ${ymLabel(s.period[1])}.</p>`;
-  const b=$('#seeCreeks');if(b)b.onclick=()=>{$('#contam').scrollIntoView();setTimeout(()=>{const g=L.featureGroup(DLAYER[sidOf(s)]);cmap.fitBounds(g.getBounds(),{maxZoom:11})},500)};
+  const b=$('#seeCreeks');if(b)b.onclick=()=>{$('#cmap').scrollIntoView({block:'center'});setTimeout(()=>{const g=L.featureGroup(DLAYER[sidOf(s)]);cmap.fitBounds(g.getBounds(),{maxZoom:11})},500)};
   s.sectorsMG?drawPie(s.sectorsMG,s.name):drawPie(COUNTY_SECT,'County',s.name);drawBars(s)}
 
 function drawPie(mix,label,flagged){const svg=$('#pie');svg.innerHTML='';const tot=SECTORS.reduce((a,x)=>a+mix[x.k],0);let ang=-Math.PI/2;const ul=$('#pieLegend');ul.innerHTML='';
@@ -347,14 +347,14 @@ drawULayer();drawRankBars();showDetail(null);drawFilters();drawTips();meter();co
 /* overview / table of contents: live numbers */
 (function(){const allDay=TIPS.reduce((s,t)=>s+t.s,0),rho=window.__rho;
   $('#tk1').textContent=`${Math.round(loS.rgpcd)} to ${Math.round(hiS.rgpcd)} gal per person per day across ${SUP.length} districts`;
-  $('#tk2').textContent=`${pctElev}% of creek sites elevated · ${pc1(BB.e,BB.n)}% of beach samples over the bacteria line`;
+  $('#tk2').textContent=`${pc1(BB.e,BB.n)}% of beach samples over the bacteria line · ${pctElev}% of creek sites elevated`;
   $('#tk3').textContent=rho==null?'Use vs creek salinity, district by district':`Use vs creek salinity: rank correlation ${rho.toFixed(2)}`;
   $('#tkS').textContent=`About ${SLR_IN} inches of sea-level rise at San Diego since 1906`;
   $('#tk4').textContent=`${TIPS.length} actions, up to ${fmt(allDay)} gallons a day saved`;
   const g=[
    `Residential water use per person varies <b>${(hiS.rgpcd/loS.rgpcd).toFixed(1)}×</b> across districts, from about ${Math.round(loS.rgpcd)} to ${Math.round(hiS.rgpcd)} gallons a day (county average ${Math.round(countyR)}).`,
-   `<b>${pctElev}%</b> of well-sampled creek sites read "elevated" or higher in conductivity, a sign of salts building up. Lakes and reservoirs have the thinnest data: ${COND_LAKES.gaps.length} of ${COND_LAKES.gaps.length+COND_LAKES.lakes.length} have none here.`,
    `At beaches, <b>${pc1(BB.we,BB.wn)}%</b> of wet-season samples exceed the bacteria threshold versus <b>${pc1(BB.de,BB.dn)}%</b> in the dry season, so rain makes it worse. At inland creek and storm-drain stations, <b>${pc(BI.e,BI.n)}%</b> do, wet or dry.`,
+   `<b>${pctElev}%</b> of well-sampled creek sites read "elevated" or higher in conductivity, a sign of salts building up. Lakes and reservoirs have the thinnest data: ${COND_LAKES.gaps.length} of ${COND_LAKES.gaps.length+COND_LAKES.lakes.length} have none here.`,
    `Sea level at the San Diego tide gauge has risen about <b>${SLR_IN} inches</b> since 1906 (about ${SLR_MM} mm a year), and some South Bay wells are nearly as salty as the ocean. Rising seas and bigger storms raise the stakes for everything above.`,
    rho==null?'':`The thirstiest districts are <em>not</em> the ones with the saltiest creeks${rho<0?' (if anything, the opposite)':''}. The two problems show up in different places but share the same fix: keep water and pollutants on your property, not in the gutter.`
   ].filter(Boolean);

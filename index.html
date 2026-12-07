@@ -203,8 +203,8 @@ footer .in{max-width:1120px;margin:auto}footer a{color:#9fd6e0}
     <div class="stats" aria-live="polite">
       <div class="stat"><b id="h1">–</b><span>gal per person per day, county-average residential use</span></div>
       <div class="stat"><b id="h2">–</b><span>spread between the thirstiest and most frugal district</span></div>
-      <div class="stat"><b id="h3">–</b><span>of sampled creek sites read "elevated" or higher in conductivity</span></div>
       <div class="stat"><b id="h4">–</b><span>of creek &amp; storm-drain bacteria samples exceed the beach-posting threshold</span></div>
+      <div class="stat"><b id="h3">–</b><span>of sampled creek sites read "elevated" or higher in conductivity</span></div>
     </div>
     <a class="cta" href="#use">Start exploring →</a><a class="cta ghost" href="#act">Jump to what you can do</a>
   </div>
@@ -228,7 +228,7 @@ footer .in{max-width:1120px;margin:auto}footer a{color:#9fd6e0}
       <span class="tn">2</span>
       <h3>Contamination</h3>
       <p class="tq">What's in our creeks, lakes and beaches?</p>
-      <ul><li>Conductivity explainer with a salt-ion glass</li><li>Station map with dots, heat view and year-by-year play</li><li>Lakes and reservoirs, with data gaps</li><li>Bacteria map with wet and dry seasons</li><li>Highest-reading creeks and storm drains</li></ul>
+      <ul><li>Bacteria map with wet and dry seasons</li><li>Conductivity explainer with a salt-ion glass</li><li>Salt map with dots, heat view and year-by-year play</li><li>Lakes and reservoirs, with data gaps</li><li>Highest-reading creeks and storm drains</li></ul>
       <span class="tk" id="tk2"></span>
     </a>
     <a class="card tocard" href="#sea">
@@ -302,8 +302,29 @@ footer .in{max-width:1120px;margin:auto}footer a{color:#9fd6e0}
 <!-- ===================== PART 2: CONTAMINATION ===================== -->
 <section id="contam">
   <span class="part">Part 2</span>
-  <h2>What's in our creeks and lakes?</h2>
-  <p class="lead">Scientists use a simple measurement called <b>conductivity</b> as an early warning for salts and runoff building up in water. Pure water barely carries electricity, but dissolved salts do. Drag the slider to see the idea.</p>
+  <h2>What's in our beaches, creeks and lakes?</h2>
+  <p class="lead">We look at two clues. <b>Bacteria</b> warn of fecal contamination, and <b>conductivity</b> shows salts and runoff building up.</p>
+  <h3 id="bacteria" style="margin-top:8px;font-size:1.4rem">Bacteria: beaches, creeks &amp; storm drains</h3>
+  <p class="lead" style="margin-bottom:14px">The first question most people ask is whether the water is safe to get into. Scientists screen for that with fecal indicator bacteria. California posts a beach when a single <em>enterococcus</em> sample tops <b>104 per 100 mL</b>. Each dot shows the share of 2020–2026 samples above that line. Enterococcus is a warning sign of fecal contamination (from sewage, pets, wildlife), not a direct count of disease-causing germs.</p>
+  <div class="ustats" id="bstats"></div>
+  <div class="controls">
+    <div class="seg" id="bSeason"><button data-s="all" class="on">All year</button><button data-s="w">Wet season (Nov–Apr)</button><button data-s="d">Dry season (May–Oct)</button></div>
+    <label class="chip"><input type="checkbox" id="bBeach" checked> Beaches &amp; bays</label>
+    <label class="chip"><input type="checkbox" id="bInland" checked> Creeks &amp; storm drains</label>
+  </div>
+  <div class="mapwrap">
+    <div id="bmap" role="application" aria-label="Map of bacteria exceedance rates at beaches, creeks and storm drains" style="height:560px;border-radius:var(--radius);border:1px solid var(--line);box-shadow:var(--shadow)"></div>
+    <div class="side">
+      <div class="card"><h3>Share of samples over 104 / 100 mL</h3><div class="clegend" id="blegend"></div></div>
+      <div class="card"><h3>Beaches with most exceedances</h3><p class="note" style="margin:0">At least 50 samples. Click to zoom.</p><ul id="worstBeach" style="padding:0;margin:8px 0 0;list-style:none;font-size:.9rem"></ul></div>
+      <div class="card"><p class="note" id="bcount" aria-live="polite" style="margin:0"></p></div>
+    </div>
+  </div>
+  <p class="note" style="margin-top:10px">Creek and storm-drain sites are often chosen because a problem is suspected (outfalls, impaired creeks), and the 104 threshold is designed for swimming water, so for those sites read the dots as screening, not as a swim-safety grade. Check the County's beach and bay closure reports before you swim.</p>
+
+
+  <h3 id="salt" style="margin-top:40px;font-size:1.4rem">A second clue: salt</h3>
+  <p class="lead">Bacteria are only part of the picture. Scientists use a simple measurement called <b>conductivity</b> as an early warning for salts and runoff building up in water. Pure water barely carries electricity, but dissolved salts do. Drag the slider to see the idea.</p>
   <div class="card demo">
     <canvas id="glass" width="280" height="374" role="img" aria-label="A glass of water; more salt ions appear as conductivity rises"></canvas>
     <div>
@@ -343,24 +364,6 @@ footer .in{max-width:1120px;margin:auto}footer a{color:#9fd6e0}
   <p class="lead" style="margin-bottom:14px">Click a card to zoom to the lake. Bars show yearly averages where there is a record. Dashed outlines have no conductivity measurement in this dataset, which is a gap worth asking about.</p>
   <div class="lgrid" id="lakeGrid"></div>
   <p class="note" style="margin-top:12px">Sweetwater and Loveland reservoirs come from a USGS study (1998–2009). Other lakes come from CEDEN, often from one to a few sampling visits, so treat them as snapshots.</p>
-
-  <h3 id="bacteria" style="margin-top:40px;font-size:1.4rem">Bacteria: beaches, creeks &amp; storm drains</h3>
-  <p class="lead" style="margin-bottom:14px">Conductivity can't tell you whether water is safe to swim in. Fecal indicator bacteria can. California posts a beach when a single <em>enterococcus</em> sample tops <b>104 per 100 mL</b>. Each dot shows the share of 2020–2026 samples above that line. Enterococcus is a warning sign of fecal contamination (from sewage, pets, wildlife), not a direct count of disease-causing germs.</p>
-  <div class="ustats" id="bstats"></div>
-  <div class="controls">
-    <div class="seg" id="bSeason"><button data-s="all" class="on">All year</button><button data-s="w">Wet season (Nov–Apr)</button><button data-s="d">Dry season (May–Oct)</button></div>
-    <label class="chip"><input type="checkbox" id="bBeach" checked> Beaches &amp; bays</label>
-    <label class="chip"><input type="checkbox" id="bInland" checked> Creeks &amp; storm drains</label>
-  </div>
-  <div class="mapwrap">
-    <div id="bmap" role="application" aria-label="Map of bacteria exceedance rates at beaches, creeks and storm drains" style="height:560px;border-radius:var(--radius);border:1px solid var(--line);box-shadow:var(--shadow)"></div>
-    <div class="side">
-      <div class="card"><h3>Share of samples over 104 / 100 mL</h3><div class="clegend" id="blegend"></div></div>
-      <div class="card"><h3>Beaches with most exceedances</h3><p class="note" style="margin:0">At least 50 samples. Click to zoom.</p><ul id="worstBeach" style="padding:0;margin:8px 0 0;list-style:none;font-size:.9rem"></ul></div>
-      <div class="card"><p class="note" id="bcount" aria-live="polite" style="margin:0"></p></div>
-    </div>
-  </div>
-  <p class="note" style="margin-top:10px">Creek and storm-drain sites are often chosen because a problem is suspected (outfalls, impaired creeks), and the 104 threshold is designed for swimming water, so for those sites read the dots as screening, not as a swim-safety grade. Check the County's beach and bay closure reports before you swim.</p>
 
   <h3 style="margin-top:40px;font-size:1.4rem">Highest-reading creeks &amp; storm drains</h3>
   <p class="lead" style="margin-bottom:12px">Inland sites under 5,000 µS/cm (estuaries, lagoons, beaches and the ocean are left out, since saltiness is natural there) with at least 3 measurements. Click a row to see it on the map.</p>
@@ -501,6 +504,6 @@ footer .in{max-width:1120px;margin:auto}footer a{color:#9fd6e0}
 <script src="sd-conductivity-data.js?v=5"></script>
 <script src="sd-bacteria-data.js?v=5"></script>
 <script src="sd-sealevel-data.js?v=5"></script>
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>

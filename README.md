@@ -3,8 +3,8 @@
 An interactive, static web page that connects the pieces of San Diego County's water story:
 
 1. **Water use**: residential gallons per person per day for 21 urban water districts (State Water Board data), with a district map, sector mix, monthly pattern, and a comparison to California's indoor-use standard.
-2. **Contamination**: specific conductance (a proxy for dissolved salts and runoff) at ~1,600 creek, storm-drain, and lake stations (CEDEN and USGS), with a dot/heat map, year-by-year play, lakes and reservoirs, and a "near me" lookup.
-   It also maps **fecal indicator bacteria** (enterococcus, 362 stations, 2020-2026) as the share of samples over the 104 per 100 mL beach-posting level, with all-year / wet / dry season views.
+2. **Contamination**: **fecal indicator bacteria** (enterococcus, 362 stations, 2020-2026) as the share of samples over the 104 per 100 mL beach-posting level, with all-year / wet / dry season views.
+   Then **specific conductance** (a proxy for dissolved salts and runoff) at ~1,600 creek, storm-drain, and lake stations (CEDEN and USGS), with a dot/heat map, year-by-year play, lakes and reservoirs, and a "near me" lookup.
 3. **Rising seas and flooding**: the NOAA San Diego tide-gauge record (1906-2025), a 0-10 ft sea-level-rise flood map with the monitoring stations overlaid, and salty South Bay wells.
 4. **The connection**: a tap-to-ocean explainer and a chart that joins creek stations to district boundaries (point-in-polygon, run in the browser).
 5. **What to do**: an action planner that totals water saved and the creek-protection pathways covered, plus calculators and a quiz.

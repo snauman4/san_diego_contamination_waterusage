@@ -275,6 +275,7 @@ const QS=[
  {q:'Which kind of district uses the most water per person at home?',a:['Dense coastal/urban districts','Larger-lot inland and rural districts','They’re all about the same'],r:1,e:`${hiS.name} is highest at about ${Math.round(hiS.rgpcd)} gal/person/day vs about ${Math.round(loS.rgpcd)} in ${loS.name}.`},
  {q:'About what share of well-sampled creek sites in our data read "elevated" (over 1,500 µS/cm) or higher?',a:['About 10%','About 35%','About 60%'],r:[10,35,60].reduce((bi,v,i,arr)=>Math.abs(v-pctElev)<Math.abs(arr[bi]-pctElev)?i:bi,0),e:`${pctElev}% of creek sites with at least 3 measurements. Median storm-drain runoff is about ${fmt(runoffMed)} µS/cm and median creek is about ${fmt(creekMed)}.`},
  {q:'At beaches in our data, when are bacteria more often above the swim-safety threshold?',a:['Dry season (May–Oct)','Wet season (Nov–Apr)','No difference'],r:(BB.we/BB.wn>BB.de/BB.dn)?1:0,e:`${pc1(BB.we,BB.wn)}% of wet-season beach samples were over 104 per 100 mL vs ${pc1(BB.de,BB.dn)}% in the dry season. Rain flushes bacteria off streets and out of storm drains.`},
+ {q:'Roughly how much has sea level risen at the San Diego tide gauge since 1906?',a:['About 1 inch','About 10 inches','About 5 feet'],r:1,e:`NOAA measures about ${SLR.trendInPerDecade} inches per decade, so roughly ${Math.round(SLR.trendInPerDecade*(SLR.end-SLR.start+1)/10)} inches over ${SLR.end-SLR.start+1} years, and the rate matters because it adds to every storm and high tide.`},
  {q:'Water from your yard that runs down the gutter usually goes where?',a:['To a wastewater treatment plant','Straight to a creek or the ocean, mostly untreated','Back to your tap'],r:1,e:'Storm drains are separate from sewers, so anything in the gutter generally ends up in local waters.'},
  {q:'A running toilet can waste about how much per day?',a:['2 gallons','20 gallons','200+ gallons'],r:2,e:'Silent leaks add up fast. Try the food-coloring test in the tank.'}];
 let qi=0,score=0;
@@ -308,6 +309,38 @@ $$('#bSeason button').forEach(b=>b.onclick=()=>{$$('#bSeason button').forEach(x=
   $('#worstBeach').innerHTML=w.map(r=>`<li style="margin:6px 0;cursor:pointer" data-la="${r[0]}" data-lo="${r[1]}"><b>${r[2]}</b><br><span class="note">${pc(r[5],r[4])}% of ${r[4]} samples over</span></li>`).join('');
   $$('#worstBeach li').forEach(li=>li.onclick=()=>{bmap.flyTo([+li.dataset.la,+li.dataset.lo],13)})})();
 
+/* ====================== PART 3: RISING SEAS & FLOODING ====================== */
+const SLR_IN=Math.round(SLR.trendInPerDecade*(SLR.end-SLR.start+1)/10);
+const SLR_MM=(SLR.trendInPerDecade*25.4/10).toFixed(1);
+$('#sstats').innerHTML=`
+ <div class="ustat"><b>${SLR_IN} in</b><span>sea-level rise at the San Diego gauge since ${SLR.start}</span></div>
+ <div class="ustat"><b>${SLR.trendInPerDecade} in / decade</b><span>long-term trend (± ${SLR.trendErr}), about ${SLR_MM} mm a year</span></div>
+ <div class="ustat"><b>${SALT_WELLS.length} well groups</b><span>in the South Bay with readings up to ${fmt(Math.max(...SALT_WELLS.map(w=>w[4])))} µS/cm</span></div>`;
+(function(){const svg=$('#slrChart');const ys=Object.keys(SLR.annual).map(Number).sort((a,b)=>a-b);
+  const vin=y=>SLR.annual[y]*39.3701,vals=ys.map(vin),W=700,H=280,L0=48,B=30,T=14,R=14,mn=Math.min(...vals)-1,mx=Math.max(...vals)+1;
+  const X=y=>L0+(W-L0-R)*(y-ys[0])/(ys[ys.length-1]-ys[0]),Y=v=>H-B-(H-B-T)*(v-mn)/(mx-mn);
+  for(let v=Math.ceil(mn/2)*2;v<=mx;v+=2){el('line',{x1:L0,x2:W-R,y1:Y(v),y2:Y(v),stroke:'#cdd9e0','stroke-opacity':.5},svg);el('text',{x:L0-6,y:Y(v)+4,'text-anchor':'end','font-size':10,fill:'#5b7480'},svg).textContent=v}
+  for(let y=1910;y<=2020;y+=20)el('text',{x:X(y),y:H-10,'text-anchor':'middle','font-size':10,fill:'#5b7480'},svg).textContent=y;
+  el('text',{x:12,y:(H-B+T)/2,'text-anchor':'middle',transform:`rotate(-90 12 ${(H-B+T)/2})`,'font-size':10,fill:'#5b7480'},svg).textContent='Inches vs 1983–2001 average';
+  el('path',{d:ys.map((y,i)=>(i?'L':'M')+X(y).toFixed(1)+' '+Y(vin(y)).toFixed(1)).join(''),fill:'none',stroke:'#1f78b4','stroke-width':2},svg);
+  ys.forEach(y=>{const c=el('circle',{cx:X(y),cy:Y(vin(y)),r:2.2,fill:'#1f78b4'},svg);el('title',{},c).textContent=y+': '+vin(y).toFixed(1)+' in'});
+  const n=ys.length,mxy=ys.reduce((s,y)=>s+y,0)/n,myv=vals.reduce((s,v)=>s+v,0)/n,b=ys.reduce((s,y,i)=>s+(y-mxy)*(vals[i]-myv),0)/ys.reduce((s,y)=>s+(y-mxy)**2,0),a0=myv-b*mxy;
+  el('line',{x1:X(ys[0]),x2:X(ys[n-1]),y1:Y(a0+b*ys[0]),y2:Y(a0+b*ys[n-1]),stroke:'#e4572e','stroke-width':1.8,'stroke-dasharray':'6 4'},svg);
+  el('text',{x:W-R,y:T+10,'text-anchor':'end','font-size':11,fill:'#e4572e'},svg).textContent='Trend: about '+(b*10).toFixed(1)+' in per decade'})();
+const smap=mkMap('smap',[32.64,-117.12],11);
+let slrTiles=null;
+function setSlr(ft){$('#slrFt').textContent=ft;if(slrTiles)smap.removeLayer(slrTiles);
+  slrTiles=L.tileLayer(`https://coast.noaa.gov/arcgis/rest/services/dc_slr/slr_${ft}ft/MapServer/tile/{z}/{y}/{x}`,{opacity:.75,maxZoom:13,attribution:'Flood layers: NOAA Office for Coastal Management Sea Level Rise Viewer'}).addTo(smap);slrTiles.setZIndex(300)}
+$('#slrSlider').oninput=e=>setSlr(+e.target.value);setSlr(3);
+const sBactL=L.layerGroup(),sCondL=L.layerGroup(),sWellL=L.layerGroup();
+BACT.forEach(r=>{if(r[3]!==0)return;sBactL.addLayer(L.circleMarker([r[0],r[1]],{radius:4.5,color:'#fff',weight:1,fillColor:bcol(100*r[5]/r[4]),fillOpacity:.95}).bindPopup(`<b>${r[2]}</b><br>${pc(r[5],r[4])}% of ${r[4]} bacteria samples over 104 per 100 mL`))});
+COND.forEach(d=>{if(d[4]>=20000||d[3])return;sCondL.addLayer(L.circleMarker([d[0],d[1]],{radius:4,color:'#fff',weight:1,fillColor:colorFor(d[4]),fillOpacity:.95}).bindPopup(()=>pop(d)))});
+SALT_WELLS.forEach(w=>sWellL.addLayer(L.circleMarker([w[1],w[2]],{radius:9,color:'#6a3d9a',weight:3,fillColor:'#fff',fillOpacity:.95}).bindPopup(`<b>${w[0]}</b><br>${w[5]} well${w[5]>1?'s':''}: median conductivity <b>${fmt(w[3])}${w[3]!==w[4]?' to '+fmt(w[4]):''} µS/cm</b><br><small>USGS groundwater, 2011–2019. Fresh groundwater is usually under about 1,500; seawater is about 52,000.</small>`)));
+[['sBact',sBactL],['sCond',sCondL],['sWell',sWellL]].forEach(([id,lg])=>{const f=()=>{$('#'+id).checked?lg.addTo(smap):smap.removeLayer(lg)};$('#'+id).onchange=f;f()});
+[['San Diego Bay',[32.68,-117.14],12],['Tijuana River & Imperial Beach',[32.58,-117.09],12],['Mission Bay & beaches',[32.78,-117.22],12],['North County lagoons',[33.05,-117.28],11],['Whole county',[32.85,-117.05],9]].forEach(([n,c,z])=>{const b=document.createElement('button');b.className='btn alt';b.textContent=n;b.onclick=()=>smap.flyTo(c,z);$('#slrJumps').appendChild(b)});
+$('#saltTxt').innerHTML=`The purple rings are USGS wells in the South Bay. Median readings run from about ${fmt(Math.min(...SALT_WELLS.map(w=>w[3])))} to ${fmt(Math.max(...SALT_WELLS.map(w=>w[4])))} µS/cm, far above fresh groundwater. The salt could come from seawater or other sources, and the data can't say which. It does show how conductivity can flag salt where it shouldn't be.`;
+$('#sFlush').innerHTML=`At beaches in our data, <b>${pc1(BB.we,BB.wn)}%</b> of wet-season samples exceeded the bacteria threshold versus <b>${pc1(BB.de,BB.dn)}%</b> in the dry season. More intense storms and higher seas make that flush stronger and the flooding closer to the shore.`;
+
 /* ====================== INIT ====================== */
 drawULayer();drawRankBars();showDetail(null);drawFilters();drawTips();meter();compare();calc();drawQ();
 
@@ -316,11 +349,13 @@ drawULayer();drawRankBars();showDetail(null);drawFilters();drawTips();meter();co
   $('#tk1').textContent=`${Math.round(loS.rgpcd)} to ${Math.round(hiS.rgpcd)} gal per person per day across ${SUP.length} districts`;
   $('#tk2').textContent=`${pctElev}% of creek sites elevated · ${pc1(BB.e,BB.n)}% of beach samples over the bacteria line`;
   $('#tk3').textContent=rho==null?'Use vs creek salinity, district by district':`Use vs creek salinity: rank correlation ${rho.toFixed(2)}`;
+  $('#tkS').textContent=`About ${SLR_IN} inches of sea-level rise at San Diego since 1906`;
   $('#tk4').textContent=`${TIPS.length} actions, up to ${fmt(allDay)} gallons a day saved`;
   const g=[
    `Residential water use per person varies <b>${(hiS.rgpcd/loS.rgpcd).toFixed(1)}×</b> across districts, from about ${Math.round(loS.rgpcd)} to ${Math.round(hiS.rgpcd)} gallons a day (county average ${Math.round(countyR)}).`,
    `<b>${pctElev}%</b> of well-sampled creek sites read "elevated" or higher in conductivity, a sign of salts building up. Lakes and reservoirs have the thinnest data: ${COND_LAKES.gaps.length} of ${COND_LAKES.gaps.length+COND_LAKES.lakes.length} have none here.`,
    `At beaches, <b>${pc1(BB.we,BB.wn)}%</b> of wet-season samples exceed the bacteria threshold versus <b>${pc1(BB.de,BB.dn)}%</b> in the dry season, so rain makes it worse. At inland creek and storm-drain stations, <b>${pc(BI.e,BI.n)}%</b> do, wet or dry.`,
+   `Sea level at the San Diego tide gauge has risen about <b>${SLR_IN} inches</b> since 1906 (about ${SLR_MM} mm a year), and some South Bay wells are nearly as salty as the ocean. Rising seas and bigger storms raise the stakes for everything above.`,
    rho==null?'':`The thirstiest districts are <em>not</em> the ones with the saltiest creeks${rho<0?' (if anything, the opposite)':''}. The two problems show up in different places but share the same fix: keep water and pollutants on your property, not in the gutter.`
   ].filter(Boolean);
   $('#glance').innerHTML=g.map(t=>`<li>${t}</li>`).join('')})();

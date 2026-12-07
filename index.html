@@ -192,7 +192,7 @@ footer .in{max-width:1120px;margin:auto}footer a{color:#9fd6e0}
 <body>
 
 <nav class="top"><div class="in"><b>💧 San Diego Water</b>
-<a href="#overview">Overview</a><a href="#use">1 · Water use</a><a href="#contam">2 · Contamination</a><a href="#connect">3 · The connection</a><a href="#act">4 · What to do</a><a href="#quiz">Quiz</a><a href="#about">Data</a></div></nav>
+<a href="#overview">Overview</a><a href="#use">1 · Water use</a><a href="#contam">2 · Contamination</a><a href="#sea">3 · Rising seas</a><a href="#connect">4 · The connection</a><a href="#act">5 · What to do</a><a href="#quiz">Quiz</a><a href="#about">Data</a></div></nav>
 
 <header class="hero">
   <canvas id="heroCanvas" aria-hidden="true"></canvas>
@@ -214,7 +214,7 @@ footer .in{max-width:1120px;margin:auto}footer a{color:#9fd6e0}
 <section id="overview">
   <span class="part">Overview</span>
   <h2>What's in this portfolio</h2>
-  <p class="lead">This page tells one story in four parts: how much water San Diego County uses, what ends up in its creeks, lakes and beaches, how the two connect, and what residents can do about both. Everything below is interactive, and every number comes from public data. Pick a part to jump straight to it, or just scroll.</p>
+  <p class="lead">This page tells one story in five parts: how much water San Diego County uses, what ends up in its creeks, lakes and beaches, how rising seas and flooding raise the stakes, how it all connects, and what residents can do about it. Everything below is interactive, and every number comes from public data. Pick a part to jump straight to it, or just scroll.</p>
 
   <div class="toc">
     <a class="card tocard" href="#use">
@@ -231,15 +231,22 @@ footer .in{max-width:1120px;margin:auto}footer a{color:#9fd6e0}
       <ul><li>Conductivity explainer with a salt-ion glass</li><li>Station map with dots, heat view and year-by-year play</li><li>Lakes and reservoirs, with data gaps</li><li>Bacteria map with wet and dry seasons</li><li>Highest-reading creeks and storm drains</li></ul>
       <span class="tk" id="tk2"></span>
     </a>
-    <a class="card tocard" href="#connect">
+    <a class="card tocard" href="#sea">
       <span class="tn">3</span>
+      <h3>Rising seas &amp; flooding</h3>
+      <p class="tq">How do rising seas and storms raise the stakes?</p>
+      <ul><li>A century of San Diego tide-gauge data</li><li>Flood map for 0 to 10 feet of sea-level rise</li><li>Our monitoring stations over the flood zones</li><li>Salty wells, storm flushes and tidal storm drains</li></ul>
+      <span class="tk" id="tkS"></span>
+    </a>
+    <a class="card tocard" href="#connect">
+      <span class="tn">4</span>
       <h3>The connection</h3>
       <p class="tq">How do water use and contamination link up?</p>
       <ul><li>Tap-to-ocean explainer, step by step</li><li>Chart: do the thirstiest districts have the saltiest creeks?</li></ul>
       <span class="tk" id="tk3"></span>
     </a>
     <a class="card tocard" href="#act">
-      <span class="tn">4</span>
+      <span class="tn">5</span>
       <h3>What to do</h3>
       <p class="tq">How can you use less and pollute less?</p>
       <ul><li>Action planner with a savings meter</li><li>Household and yard calculators</li><li>Where to report a problem</li></ul>
@@ -363,9 +370,56 @@ footer .in{max-width:1120px;margin:auto}footer a{color:#9fd6e0}
 
 <div class="divider"><hr></div>
 
-<!-- ===================== PART 3: CONNECTION ===================== -->
-<section id="connect">
+<!-- ===================== PART 3: RISING SEAS & FLOODING ===================== -->
+<section id="sea">
   <span class="part">Part 3</span>
+  <h2>Rising seas and flooding raise the stakes</h2>
+  <p class="lead">San Diego's water story doesn't end at the beach. The sea is slowly rising, and big storms are getting more expensive when they hit. Both push water, salt and pollution into places that are already stressed. Here is what the tide gauge shows, what a few feet of sea-level rise could flood, and how that lines up with the monitoring stations you've been exploring.</p>
+  <div class="ustats" id="sstats"></div>
+  <div class="card">
+    <h3>A century at the San Diego tide gauge</h3>
+    <p class="note" style="margin:0 0 6px">Annual average sea level in inches, relative to the 1983–2001 average. Source: NOAA tide gauge at San Diego Bay. The dashed line is the long-term trend.</p>
+    <svg id="slrChart" viewBox="0 0 700 280" width="100%" role="img" aria-label="Annual mean sea level at San Diego, 1906 to 2025, rising about 0.9 inches per decade"></svg>
+  </div>
+
+  <h3 style="margin-top:36px;font-size:1.4rem">What could flood? Try a sea-level height</h3>
+  <p class="lead" style="margin-bottom:14px">Drag the slider to see which low-lying land NOAA's mapping marks as flooded at high tide for that much sea-level rise. Then turn on our stations to see what sits in or near the zone.</p>
+  <div class="controls">
+    <label style="display:flex;align-items:center;gap:10px;flex:1;min-width:240px"><b style="white-space:nowrap">Sea-level rise: <span id="slrFt">3</span> ft</b><input type="range" id="slrSlider" min="0" max="10" value="3" aria-label="Feet of sea-level rise" style="margin:0"></label>
+    <label class="chip"><input type="checkbox" id="sBact"> Bacteria stations</label>
+    <label class="chip"><input type="checkbox" id="sCond"> Conductivity stations</label>
+    <label class="chip"><input type="checkbox" id="sWell" checked> Salty wells</label>
+  </div>
+  <div class="controls" id="slrJumps"></div>
+  <div class="mapwrap">
+    <div id="smap" role="application" aria-label="Map of sea-level-rise flooding in San Diego County" style="height:560px;border-radius:var(--radius);border:1px solid var(--line);box-shadow:var(--shadow)"></div>
+    <div class="side">
+      <div class="card"><h3>How to read it</h3>
+        <div class="clegend">
+          <span><i style="background:#0b2e8a"></i>Flooded at high tide, connected to the sea</span>
+          <span><i style="background:#8fd0ee"></i>Low-lying land that could flood but isn't directly connected</span>
+          <span><i style="background:#8ee05a"></i>Areas where the mapping is less certain</span>
+        </div>
+        <p class="note" style="margin:10px 0 0">Colors follow NOAA's Sea Level Rise Viewer. 0 ft shows today's high-tide line.</p></div>
+      <div class="card" id="saltCard"><h3>Salty wells</h3><p class="note" style="margin:0" id="saltTxt"></p></div>
+    </div>
+  </div>
+  <p class="note" style="margin-top:10px">This is a simple "bathtub" map: it raises the water level and shows what is below it. It leaves out waves, storm surge, rising groundwater and heavy rain, so real flooding can be worse. Treat it as a way to see which places are low, not as a forecast for any address. Check the County and your city's flood maps for your own property.</p>
+
+  <h3 style="margin-top:36px;font-size:1.4rem">How this connects to the water-quality data</h3>
+  <div class="grid">
+    <div class="card"><div class="ico">🧂</div><h3>Salt moves inland</h3><p>Conductivity is a tracer for seawater. Several USGS wells in the South Bay read far saltier than fresh groundwater, up to about 91,000 µS/cm, close to the ocean. Salt from the sea is one possible source. Sea-level rise pushes salt further into lagoons, estuaries and aquifers.</p></div>
+    <div class="card"><div class="ico">⛈️</div><h3>Storms flush the bacteria</h3><p id="sFlush"></p></div>
+    <div class="card"><div class="ico">🌊</div><h3>Tides meet storm drains</h3><p>Where drains empty near sea level, a high tide can hold the water back, so a storm and a king tide together flood streets and carry runoff back inland. Keeping drains clear and yards from sending extra runoff helps.</p></div>
+    <div class="card"><div class="ico">🏖️</div><h3>Low places collect the problems</h3><p>The lagoons, river mouths and beaches in our bacteria and conductivity data are also the low ground the flood map highlights. These are places where wetlands, sewage lines and neighborhoods all sit close together.</p></div>
+  </div>
+</section>
+
+<div class="divider"><hr></div>
+
+<!-- ===================== PART 4: CONNECTION ===================== -->
+<section id="connect">
+  <span class="part">Part 4</span>
   <h2>How water use and contamination connect</h2>
   <p class="lead">Water you use outdoors doesn't just disappear. What leaves your yard can run down the gutter into a storm drain, which flows to a creek and then to the ocean, with no treatment in between. Step through the journey, with numbers from the data above.</p>
   <div class="card">
@@ -380,9 +434,9 @@ footer .in{max-width:1120px;margin:auto}footer a{color:#9fd6e0}
 
 <div class="divider"><hr></div>
 
-<!-- ===================== PART 4: ACTIONS ===================== -->
+<!-- ===================== PART 5: ACTIONS ===================== -->
 <section id="act">
-  <span class="part">Part 4</span>
+  <span class="part">Part 5</span>
   <h2>What you can do: use less, pollute less</h2>
   <p class="lead">Tap the actions you could take. The meter adds up the water you'd save and shows which ways contamination could reach streams from your home that you'd close off.</p>
   <div class="filters" id="filters"></div>
@@ -435,6 +489,7 @@ footer .in{max-width:1120px;margin:auto}footer a{color:#9fd6e0}
   <p><b>Water use:</b> State Water Board, <a href="https://data.ca.gov/dataset/urws-conservation-supply-demand">Urban Retail Water Supplier – Conservation, Supply, and Demand</a>, most recent 12 reported months for <span id="nSup">21</span> San Diego County suppliers. Boundaries: State Water Board <a href="https://gispublic.waterboards.ca.gov/portalserver/rest/services/Drinking_Water/California_Drinking_Water_System_Area_Boundaries/FeatureServer">System Area Boundary Layer</a> (a 2019 snapshot that is still being verified). Residential gal/person/day = reported residential demand ÷ (service population × days). "Total supplied" includes business, irrigation, agriculture and system losses. <span id="flagTxt"></span> The indoor standard of 47 gallons per person per day comes from California law (AB 1668 / SB 606), effective 2025 (42 by 2030).</p>
   <p><b>Contamination:</b> station averages of specific conductance (converted to µS/cm) from CEDEN via <a href="https://data.ca.gov/dataset/surface-water-chemistry-results">data.ca.gov</a>; Sweetwater and Loveland reservoirs from USGS via the <a href="https://www.waterqualitydata.us/">Water Quality Portal</a> (1998–2009). Stations lie inside a rectangle around the county, so a few border-area stations may appear. CEDEN 2015 and 2016 could not be retrieved. Lake readings below 20 µS/cm were dropped as probable unit errors. "Ocean &amp; tidal" is above 20,000 µS/cm. Station averages mix seasons and sampling programs, so they are a guide, not a ranking of violations.</p>
   <p><b>Bacteria:</b> enterococcus results (CFU or MPN per 100 mL; qPCR "copies" excluded) for the San Diego Regional Board area, 2020 to Oct 2026, from CEDEN's <a href="https://data.ca.gov/dataset/surface-water-fecal-indicator-bacteria-results">fecal indicator bacteria dataset</a> on data.ca.gov (includes BeachWatch, MS4 and TMDL monitoring). A single-sample value over 104 per 100 mL is the beach-posting level; the state's own freshwater objectives use E. coli, so inland dots are a screen only. Stations with fewer than 5 samples are omitted. Wet season = Nov–Apr.</p>
+  <p><b>Sea level and flooding:</b> sea level from NOAA's <a href="https://tidesandcurrents.noaa.gov/stationhome.html?id=9410170">San Diego tide gauge (9410170)</a>, with the long-term trend from NOAA's Sea Level Trends (0.88 ± 0.03 inches per decade, 1906–2025). Flood layers: NOAA <a href="https://coast.noaa.gov/slr/">Sea Level Rise Viewer</a>, a bathtub model that doesn't include waves, storm surge or rain flooding. Salty wells: USGS groundwater wells in the South Bay, median specific conductance 2011–2019, via the Water Quality Portal; their salt could come from seawater or other sources.</p>
   <p><b>The connection chart</b> joins creek stations to district boundaries with a point-in-polygon test, run in your browser. Many things drive creek salinity besides water use (geology, imported water, tidal influence, urban runoff, sampling programs), so the chart shows a pattern, not a cause.</p>
   <p><b>Not covered:</b> small water systems, military bases and desert communities; recycled water; and bacteria, nutrients or toxic chemicals. Check your utility and county beach reports for drinking-water and swimming safety. Basemap: Esri World Light Gray (© Esri, HERE, Garmin, OpenStreetMap contributors). Water-saving estimates are rules of thumb. Built as a graduate course portfolio project. Source code and data scripts: see the README.</p>
 </div></footer>
@@ -442,9 +497,10 @@ footer .in{max-width:1120px;margin:auto}footer a{color:#9fd6e0}
 <script src="vendor/leaflet.js"></script>
 <script src="vendor/leaflet-heat.js"></script>
 <!-- ?v= forces browsers to fetch fresh copies after an update; bump it when you change these files -->
-<script src="sd-water-data.js?v=4"></script>
-<script src="sd-conductivity-data.js?v=4"></script>
-<script src="sd-bacteria-data.js?v=4"></script>
-<script src="app.js?v=4"></script>
+<script src="sd-water-data.js?v=5"></script>
+<script src="sd-conductivity-data.js?v=5"></script>
+<script src="sd-bacteria-data.js?v=5"></script>
+<script src="sd-sealevel-data.js?v=5"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

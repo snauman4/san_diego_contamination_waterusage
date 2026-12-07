@@ -228,7 +228,7 @@ footer .in{max-width:1120px;margin:auto}footer a{color:#9fd6e0}
       <span class="tn">2</span>
       <h3>Contamination</h3>
       <p class="tq">What's in our creeks, lakes and beaches?</p>
-      <ul><li>Bacteria map with wet and dry seasons</li><li>Conductivity explainer with a salt-ion glass</li><li>Salt map with dots, heat view and year-by-year play</li><li>Lakes and reservoirs, with data gaps</li><li>Highest-reading creeks and storm drains</li></ul>
+      <ul><li>Bacteria map with wet and dry seasons</li><li>Conductivity explainer with a salt-ion glass</li><li>Salt map with dots, area view and year-by-year play</li><li>Lakes and reservoirs, with data gaps</li><li>Highest-reading creeks and storm drains</li></ul>
       <span class="tk" id="tk2"></span>
     </a>
     <a class="card tocard" href="#sea">
@@ -340,9 +340,9 @@ footer .in{max-width:1120px;margin:auto}footer a{color:#9fd6e0}
   <p>Not necessarily. Much inland San Diego water is naturally salty because of local geology, and imported Colorado River water carries dissolved salts. Tidal lagoons read high naturally. But when a <em>freshwater creek</em> reads in the thousands, salts from irrigation runoff, wastewater, or urban runoff are usually adding up. Conductivity is a flag, not a verdict. It tells us where to look closer. It does not measure bacteria, nutrients or toxic chemicals.</p></details>
 
   <h3 style="margin-top:36px;font-size:1.4rem">Explore the county</h3>
-  <p class="lead" style="margin-bottom:14px">Each dot is a monitoring station in the California Water Boards' CEDEN database. Rings are lakes and reservoirs. Click for details, play through the years, or find the sites closest to you.</p>
+  <p class="lead" style="margin-bottom:14px">Each dot is a monitoring station in the California Water Boards' CEDEN database. Rings are lakes and reservoirs. Click for details, play through the years, or find the sites closest to you. <b>Area view</b> groups nearby stations into squares colored by their typical (median) reading.</p>
   <div class="controls">
-    <div class="seg" id="viewSeg"><button data-v="dots" class="on">Dots</button><button data-v="heat">Heat map</button></div>
+    <div class="seg" id="viewSeg"><button data-v="dots" class="on">Dots</button><button data-v="area">Area view</button></div>
     <label class="chip"><input type="checkbox" id="fShow" checked> Creeks &amp; rivers</label>
     <label class="chip"><input type="checkbox" id="fRun" checked> Storm-drain runoff</label>
     <label class="chip"><input type="checkbox" id="fLake" checked> Lakes &amp; reservoirs</label>
@@ -498,12 +498,11 @@ footer .in{max-width:1120px;margin:auto}footer a{color:#9fd6e0}
 </div></footer>
 
 <script src="vendor/leaflet.js"></script>
-<script src="vendor/leaflet-heat.js"></script>
 <!-- ?v= forces browsers to fetch fresh copies after an update; bump it when you change these files -->
 <script src="sd-water-data.js?v=5"></script>
 <script src="sd-conductivity-data.js?v=5"></script>
 <script src="sd-bacteria-data.js?v=5"></script>
 <script src="sd-sealevel-data.js?v=5"></script>
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>

@@ -150,7 +150,7 @@ sl.oninput=upd;upd();
 
 const YEARS=[];for(let y=2010;y<=2026;y++)YEARS.push(y);
 const cmap=mkMap('cmap',[32.95,-116.9],9);
-let view='dots',yi=0,clayer=L.layerGroup().addTo(cmap),lakeLayer=L.layerGroup().addTo(cmap),heat=null;
+let view='dots',yi=0,clayer=L.layerGroup().addTo(cmap),lakeLayer=L.layerGroup().addTo(cmap);
 const val=d=>yi===0?d[4]:d[7][YEARS[yi-1]];
 const visible=d=>{const v=val(d);if(v==null)return false;if(v>=20000&&!$('#fSea').checked)return false;return d[3]?$('#fRun').checked:$('#fShow').checked};
 function spark(yrs){const k=Object.keys(yrs).sort();if(k.length<2)return '';const mx=Math.max(...k.map(y=>yrs[y]));return '<div class="bars" style="height:40px;margin:6px 0 2px">'+k.map(y=>`<b title="${y}: ${fmt(yrs[y])}" style="height:${Math.max(6,yrs[y]/mx*100)}%;background:${colorFor(yrs[y])}"></b>`).join('')+`</div><small>${k[0]} → ${k[k.length-1]} (yearly averages)</small>`}
@@ -160,15 +160,22 @@ function drawLakes(){lakeLayer.clearLayers();if(!$('#fLake').checked)return;
     m.bindTooltip(l.name,{permanent:cmap.getZoom()>=10,direction:'top',className:'lakeLabel',offset:[0,-8]});
     m.bindPopup(`<b>🏞️ ${l.name}</b><br>${yi===0?'Average':YEARS[yi-1]}: <b>${fmt(v)} µS/cm</b><br><small>${l.n.toLocaleString()} measurements · source: ${l.src}</small>${spark(l.yrs)}`);lakeLayer.addLayer(m)});
   if(yi===0)COND_LAKES.gaps.forEach(g=>{const m=L.circleMarker([g[1],g[2]],{radius:10,color:'#7a8a96',weight:3,dashArray:'3 4',fillColor:'#fff',fillOpacity:.6});m.bindTooltip(g[0],{permanent:cmap.getZoom()>=10,direction:'top',className:'lakeLabel',offset:[0,-8]});m.bindPopup(`<b>🏞️ ${g[0]}</b><br>No conductivity data in this dataset.`);lakeLayer.addLayer(m)})}
-function drawCond(){clayer.clearLayers();if(heat){cmap.removeLayer(heat);heat=null}let n=0,pts=[];
+/* Area view: one square per patch of ground, colored by the MEDIAN of the station averages inside it,
+   so a crowd of ordinary stations never looks like a salty spot. Squares shrink as you zoom in. */
+function drawAreas(list){const z=cmap.getZoom(),dy=.05/2**Math.max(0,Math.min(3,Math.round(z)-9)),dx=dy*1.19,cells={};
+  list.forEach(d=>{const k=Math.floor(d[0]/dy)+','+Math.floor(d[1]/dx);(cells[k]=cells[k]||[]).push(val(d))});
+  Object.entries(cells).forEach(([k,v])=>{const [i,j]=k.split(',').map(Number),m=median(v),b=bin(m);
+    clayer.addLayer(L.rectangle([[i*dy,j*dx],[(i+1)*dy,(j+1)*dx]],{color:'#fff',weight:1,fillColor:b[2],fillOpacity:.75})
+      .bindPopup(`<b>${v.length} station${v.length>1?'s':''} in this square</b><br>Typical (median): <b>${fmt(m)} µS/cm</b> <span class="tag" style="background:${b[2]}${lightTag(b[2])}">${b[4]}</span><br><small>Range ${fmt(Math.min(...v))} to ${fmt(Math.max(...v))}</small>`))})}
+function drawCond(){clayer.clearLayers();let n=0;const shown=[];
   COND.forEach(d=>{if(!visible(d))return;n++;const v=val(d);
     if(view==='dots'){const m=L.circleMarker([d[0],d[1]],{radius:5.5,color:'#fff',weight:1,fillColor:colorFor(v),fillOpacity:.92});m.bindPopup(()=>pop(d));clayer.addLayer(m)}
-    else pts.push([d[0],d[1],Math.min(1,Math.log10(1+v)/hiLog)**2.2])});
-  if(view==='heat')heat=L.heatLayer(pts,{radius:22,blur:20,maxZoom:11,max:.55,gradient:{.2:'#2b8cbe',.4:'#7fcdbb',.55:'#fdc75b',.8:'#e4572e',1:'#6a3d9a'}}).addTo(cmap);
+    else shown.push(d)});
+  if(view==='area')drawAreas(shown);
   drawLakes();$('#mapcount').textContent=n.toLocaleString()+' stations shown'+(yi?' for '+YEARS[yi-1]:' (all years averaged)')+'.'}
 $('#clegend').innerHTML=BINS.map(b=>`<span><i style="background:${b[2]}"></i>${b[3]}</span>`).join('');
 $$('#viewSeg button').forEach(b=>b.onclick=()=>{$$('#viewSeg button').forEach(x=>x.classList.remove('on'));b.classList.add('on');view=b.dataset.v;drawCond()});
-['fShow','fRun','fSea','fLake'].forEach(i=>$('#'+i).onchange=drawCond);cmap.on('zoomend',drawLakes);
+['fShow','fRun','fSea','fLake'].forEach(i=>$('#'+i).onchange=drawCond);cmap.on('zoomend',()=>view==='area'?drawCond():drawLakes());
 const yr=$('#yr');yr.max=YEARS.length;
 function setYear(i){yi=i;yr.value=i;$('#yearLabel').textContent=i===0?'All years (average)':YEARS[i-1];drawCond()}
 yr.oninput=()=>setYear(+yr.value);let timer=null;

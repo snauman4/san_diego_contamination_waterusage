@@ -159,9 +159,6 @@ summary{cursor:pointer;font-weight:600}
 @media(max-width:760px){.stepbody{grid-template-columns:1fr}}
 .factbox{background:color-mix(in srgb,var(--accent) 10%,transparent);border-radius:14px;padding:18px;text-align:center}
 .factbox .n{font:700 2.6rem/1 Georgia,serif;color:var(--accent)}
-#scatter{width:100%;height:auto}
-#scatter text{fill:var(--mut);font-size:11px}
-#scatter .pt{cursor:pointer}
 
 /* actions */
 .filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
@@ -242,8 +239,7 @@ footer .in{max-width:1120px;margin:auto}footer a{color:#9fd6e0}
       <span class="tn">4</span>
       <h3>The connection</h3>
       <p class="tq">How do water use and contamination link up?</p>
-      <ul><li>Tap-to-ocean explainer, step by step</li><li>Chart: do the thirstiest districts have the saltiest creeks?</li></ul>
-      <span class="tk" id="tk3"></span>
+      <ul><li>Tap-to-ocean explainer, step by step</li></ul>
     </a>
     <a class="card tocard" href="#act">
       <span class="tn">5</span>
@@ -424,15 +420,11 @@ footer .in{max-width:1120px;margin:auto}footer a{color:#9fd6e0}
 <section id="connect">
   <span class="part">Part 4</span>
   <h2>How water use and contamination connect</h2>
-  <p class="lead">Water you use outdoors doesn't just disappear. What leaves your yard can run down the gutter into a storm drain, which flows to a creek and then to the ocean, with no treatment in between. Step through the journey, with numbers from the data above.</p>
+  <p class="lead">Water you use outdoors doesn't just disappear. What leaves your yard can run down the gutter into a storm drain, which flows to a creek and then to the ocean, with no treatment in between. Step through the journey, with numbers from the data above. Water use is only one of several things that affect what is in a creek.</p>
   <div class="card">
     <div class="steps" id="steps"></div>
     <div class="stepbody"><div id="stepText"></div><div class="factbox" id="stepFact"></div></div>
   </div>
-
-  <h3 style="margin-top:36px;font-size:1.4rem">Do the thirstiest districts have the saltiest creeks?</h3>
-  <p class="lead" style="margin-bottom:14px">Each dot is a water district. Across: residential water use per person. Up: median conductivity of the creek and river monitoring stations that fall inside the district's boundary. Click a dot to select it in the map above.</p>
-  <div class="card"><svg id="scatter" viewBox="0 0 700 380" role="img" aria-label="Scatter plot of residential water use versus creek conductivity by district"></svg><p id="scatterNote"></p></div>
 </section>
 
 <div class="divider"><hr></div>
@@ -493,7 +485,6 @@ footer .in{max-width:1120px;margin:auto}footer a{color:#9fd6e0}
   <p><b>Contamination:</b> station averages of specific conductance (converted to µS/cm) from CEDEN via <a href="https://data.ca.gov/dataset/surface-water-chemistry-results">data.ca.gov</a>; Sweetwater and Loveland reservoirs from USGS via the <a href="https://www.waterqualitydata.us/">Water Quality Portal</a> (1998–2009). Stations lie inside a rectangle around the county, so a few border-area stations may appear. CEDEN 2015 and 2016 could not be retrieved. Lake readings below 20 µS/cm were dropped as probable unit errors. "Ocean &amp; tidal" is above 20,000 µS/cm. Station averages mix seasons and sampling programs, so they are a guide, not a ranking of violations.</p>
   <p><b>Bacteria:</b> enterococcus results (CFU or MPN per 100 mL; qPCR "copies" excluded) for the San Diego Regional Board area, 2020 to Oct 2026, from CEDEN's <a href="https://data.ca.gov/dataset/surface-water-fecal-indicator-bacteria-results">fecal indicator bacteria dataset</a> on data.ca.gov (includes BeachWatch, MS4 and TMDL monitoring). A single-sample value over 104 per 100 mL is the beach-posting level; the state's own freshwater objectives use E. coli, so inland dots are a screen only. Stations with fewer than 5 samples are omitted. Wet season = Nov–Apr.</p>
   <p><b>Sea level and flooding:</b> sea level from NOAA's <a href="https://tidesandcurrents.noaa.gov/stationhome.html?id=9410170">San Diego tide gauge (9410170)</a>, with the long-term trend from NOAA's Sea Level Trends (0.88 ± 0.03 inches per decade, 1906–2025). Flood layers: NOAA <a href="https://coast.noaa.gov/slr/">Sea Level Rise Viewer</a>, a bathtub model that doesn't include waves, storm surge or rain flooding. Salty wells: USGS groundwater wells in the South Bay, median specific conductance 2011–2019, via the Water Quality Portal; their salt could come from seawater or other sources.</p>
-  <p><b>The connection chart</b> joins creek stations to district boundaries with a point-in-polygon test, run in your browser. Many things drive creek salinity besides water use (geology, imported water, tidal influence, urban runoff, sampling programs), so the chart shows a pattern, not a cause.</p>
   <p><b>Not covered:</b> small water systems, military bases and desert communities; recycled water; and bacteria, nutrients or toxic chemicals. Check your utility and county beach reports for drinking-water and swimming safety. Basemap: Esri World Light Gray (© Esri, HERE, Garmin, OpenStreetMap contributors). Water-saving estimates are rules of thumb. Built as a graduate course portfolio project. Source code and data scripts: see the README.</p>
 </div></footer>
 
@@ -503,6 +494,6 @@ footer .in{max-width:1120px;margin:auto}footer a{color:#9fd6e0}
 <script src="sd-conductivity-data.js?v=5"></script>
 <script src="sd-bacteria-data.js?v=5"></script>
 <script src="sd-sealevel-data.js?v=5"></script>
-<script src="app.js?v=7"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>

@@ -6,7 +6,7 @@ An interactive, static web page that connects the pieces of San Diego County's w
 2. **Contamination**: **fecal indicator bacteria** (enterococcus, 362 stations, 2020-2026) as the share of samples over the 104 per 100 mL beach-posting level, with all-year / wet / dry season views.
    Then **specific conductance** (a proxy for dissolved salts and runoff) at ~1,600 creek, storm-drain, and lake stations (CEDEN and USGS), with dot and area (median per grid square) views, year-by-year play, lakes and reservoirs, and a "near me" lookup.
 3. **Rising seas and flooding**: the NOAA San Diego tide-gauge record (1906-2025), a 0-10 ft sea-level-rise flood map with the monitoring stations overlaid, and salty South Bay wells.
-4. **The connection**: a tap-to-ocean explainer and a chart that joins creek stations to district boundaries (point-in-polygon, run in the browser).
+4. **The connection**: a step-by-step tap-to-ocean explainer.
 5. **What to do**: an action planner that totals water saved and the creek-protection pathways covered, plus calculators and a quiz.
 
 Open `index.html` in a browser, or publish the folder with GitHub Pages. There is no build step and no server code.
@@ -41,7 +41,6 @@ Open `index.html` in a browser, or publish the folder with GitHub Pages. There i
 
 - Conductivity measures dissolved salts only. It does not measure bacteria, nutrients, or toxic chemicals.
 - Station averages mix seasons and sampling programs. They are a guide, not a regulatory ranking.
-- In this data, creek conductivity is *not* higher in the districts that use the most water per person (Spearman r about -0.4 across 17 districts). The page says so. Creek salinity depends on many other factors.
 - The 47 gal/person/day indoor standard comes from California SB 1157 (2022), which updated AB 1668 / SB 606 (effective 2025; 42 from 2030).
 - The conductivity data-pull scripts are not included in this folder yet; `scripts/build_usage_data.py` is copied from the original project and expects its raw files.
 

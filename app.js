@@ -87,7 +87,7 @@ SD_DATA.boundaries.features.forEach(f=>{const sid=f.properties.sid,d=DIST[sid]=D
   COND.forEach(c=>{if(c[4]>=20000||c[4]<20)return;if(inside(c[1],c[0],f.geometry))(c[3]?d.run:d.creek).push(c[4])})});
 const sidOf=s=>Object.keys(SD_DATA.suppliers).find(k=>SD_DATA.suppliers[k]===s);
 
-function selectSupplier(s){selected=s;ulayer.setStyle(styleFor);if(s)(DLAYER[sidOf(s)]||[]).forEach(l=>l.bringToFront());showDetail(s);drawRankBars();drawScatter()}
+function selectSupplier(s){selected=s;ulayer.setStyle(styleFor);if(s)(DLAYER[sidOf(s)]||[]).forEach(l=>l.bringToFront());showDetail(s);drawRankBars()}
 function showDetail(s){const d=$('#detail');
   if(!s){d.innerHTML=`<h3>Click a district</h3><p>The map shows the ${SUP.length} urban water suppliers San Diego County reports to the State Water Board. Click one to see its numbers, its sector mix and its month-by-month use.</p><p class="note">Higher use per person tends to be where lots and yards are bigger and summers are hotter, mostly in inland districts.</p>`;drawPie(COUNTY_SECT,'County');drawBars(null);return}
   const dr=s.rgpcd==null?'':` (${s.rgpcd>=countyR?Math.round((s.rgpcd/countyR-1)*100)+'% above':Math.round((1-s.rgpcd/countyR)*100)+'% below'} the county average of ${Math.round(countyR)})`;
@@ -214,29 +214,6 @@ function drawStep(){$('#steps').innerHTML=STEPS.map((s,i)=>`<button class="${i==
   $('#stepText').innerHTML=`<h3 style="font-size:1.3rem">${s.h}</h3><p>${s.p}</p>`;$('#stepFact').innerHTML=`<div class="n">${s.n}</div><div class="note" style="margin-top:6px">${s.u}</div>`}
 drawStep();
 
-function spearman(pts){const rk=v=>{const o=v.map((x,i)=>[x,i]).sort((a,b)=>a[0]-b[0]),r=[];o.forEach((p,k)=>r[p[1]]=k);return r},a=rk(pts.map(p=>p.x)),b=rk(pts.map(p=>p.y)),n=pts.length,ma=a.reduce((s,x)=>s+x,0)/n,mb=b.reduce((s,x)=>s+x,0)/n;
-  let sab=0,saa=0,sbb=0;for(let i=0;i<n;i++){sab+=(a[i]-ma)*(b[i]-mb);saa+=(a[i]-ma)**2;sbb+=(b[i]-mb)**2}return sab/Math.sqrt(saa*sbb)}
-function drawScatter(){const svg=$('#scatter');svg.innerHTML='';
-  const pts=[];Object.keys(SD_DATA.suppliers).forEach(sid=>{const s=SD_DATA.suppliers[sid],d=DIST[sid];if(s.rgpcd==null||!d||d.creek.length<5)return;if(pts.some(p=>p.s===s))return;pts.push({s,x:s.rgpcd,y:median(d.creek),n:d.creek.length})});
-  const W=700,H=380,L0=56,B=44,T=16,R=20,xmin=40,xmax=170,ymax=5500,X=v=>L0+(W-L0-R)*(v-xmin)/(xmax-xmin),Y=v=>H-B-(H-B-T)*v/ymax;
-  [0,1000,2000,3000,4000,5000].forEach(v=>{el('line',{x1:L0,x2:W-R,y1:Y(v),y2:Y(v),stroke:'#cdd9e0','stroke-opacity':.5},svg);el('text',{x:L0-8,y:Y(v)+4,'text-anchor':'end'},svg).textContent=fmt(v)});
-  [50,75,100,125,150].forEach(v=>{el('text',{x:X(v),y:H-B+18,'text-anchor':'middle'},svg).textContent=v});
-  el('text',{x:(L0+W-R)/2,y:H-8,'text-anchor':'middle'},svg).textContent='Residential water use (gal / person / day)';
-  el('text',{x:14,y:(H-B+T)/2,'text-anchor':'middle',transform:`rotate(-90 14 ${(H-B+T)/2})`},svg).textContent='Median creek conductivity (µS/cm)';
-  [[1500,'Elevated'],[5000,'High']].forEach(([v,t])=>{el('line',{x1:L0,x2:W-R,y1:Y(v),y2:Y(v),stroke:colorFor(v),'stroke-dasharray':'4 4','stroke-width':1.2},svg)});
-  const xs=X(INDOOR_STD);if(INDOOR_STD>=xmin){el('line',{x1:xs,x2:xs,y1:T,y2:H-B,stroke:'#e4572e','stroke-dasharray':'4 4'},svg)}
-  pts.forEach(p=>{const sel=selected===p.s,g=el('g',{class:'pt',tabindex:0},svg);
-    el('circle',{cx:X(p.x),cy:Y(p.y),r:Math.min(16,5+Math.sqrt(p.s.pop)/60),fill:colorFor(p.y),'fill-opacity':.8,stroke:sel?'#e4572e':'#fff','stroke-width':sel?3:1.5},g);
-    el('title',{},g).textContent=`${p.s.name}: ${Math.round(p.x)} gal/person/day, median creek ${fmt(p.y)} µS/cm (${p.n} stations)`;
-    const lab=p.s.name.replace(/ (Municipal )?Water( District| Company)?| Authority| Irrigation District| Public Utility District|City of /g,'').replace('California American','Cal-Am');
-    if(sel||p.s.pop>100000||p.x>105||p.y>3500)el('text',{x:X(p.x)+8,y:Y(p.y)-8,'font-size':10},g).textContent=lab;
-    g.onclick=()=>{selectSupplier(p.s)};g.onkeydown=e=>{if(e.key==='Enter')selectSupplier(p.s)}});
-  const rho=pts.length>=5?spearman(pts):null;window.__rho=rho;
-  $('#scatterNote').className='note';
-  $('#scatterNote').innerHTML=rho==null?'':`Dot size = population served. ${pts.length} districts with at least 5 creek stations. Rank correlation (Spearman) = <b>${rho.toFixed(2)}</b>. `+
-    (Math.abs(rho)<.2?'That is no clear relationship.':rho<0?'If anything, the saltiest creeks tend to be in districts where people use <em>less</em> water per person: the dense, urbanized, coastal districts. The thirstiest districts are mostly larger-lot, inland and rural ones.':'The districts that use more water per person tend to have saltier creeks.')+
-    ` <b>This is not proof of cause either way.</b> Creek salinity also reflects geology, imported water, tidal influence near the coast, urban runoff, and which sites get sampled. The takeaway is that the two problems show up in different places: high use inland, higher contamination where runoff is concentrated, so both need to be tackled.`}
-drawScatter();
 
 /* ====================== PART 4: ACTIONS ====================== */
 const PW={R:'Less runoff',F:'Fewer fertilizers & pesticides',B:'Less pet waste & bacteria',C:'Fewer chemicals & soaps',S:'Less salt load'};
@@ -352,10 +329,9 @@ $('#sFlush').innerHTML=`At beaches in our data, <b>${pc1(BB.we,BB.wn)}%</b> of w
 drawULayer();drawRankBars();showDetail(null);drawFilters();drawTips();meter();compare();calc();drawQ();
 
 /* overview / table of contents: live numbers */
-(function(){const allDay=TIPS.reduce((s,t)=>s+t.s,0),rho=window.__rho;
+(function(){const allDay=TIPS.reduce((s,t)=>s+t.s,0);
   $('#tk1').textContent=`${Math.round(loS.rgpcd)} to ${Math.round(hiS.rgpcd)} gal per person per day across ${SUP.length} districts`;
   $('#tk2').textContent=`${pc1(BB.e,BB.n)}% of beach samples over the bacteria line · ${pctElev}% of creek sites elevated`;
-  $('#tk3').textContent=rho==null?'Use vs creek salinity, district by district':`Use vs creek salinity: rank correlation ${rho.toFixed(2)}`;
   $('#tkS').textContent=`About ${SLR_IN} inches of sea-level rise at San Diego since 1906`;
   $('#tk4').textContent=`${TIPS.length} actions, up to ${fmt(allDay)} gallons a day saved`;
   const g=[
@@ -363,7 +339,6 @@ drawULayer();drawRankBars();showDetail(null);drawFilters();drawTips();meter();co
    `At beaches, <b>${pc1(BB.we,BB.wn)}%</b> of wet-season samples exceed the bacteria threshold versus <b>${pc1(BB.de,BB.dn)}%</b> in the dry season, so rain makes it worse. At inland creek and storm-drain stations, <b>${pc(BI.e,BI.n)}%</b> do, wet or dry.`,
    `<b>${pctElev}%</b> of well-sampled creek sites read "elevated" or higher in conductivity, a sign of salts building up. Lakes and reservoirs have the thinnest data: ${COND_LAKES.gaps.length} of ${COND_LAKES.gaps.length+COND_LAKES.lakes.length} have none here.`,
    `Sea level at the San Diego tide gauge has risen about <b>${SLR_IN} inches</b> since 1906 (about ${SLR_MM} mm a year), and some South Bay wells are nearly as salty as the ocean. Rising seas and bigger storms raise the stakes for everything above.`,
-   rho==null?'':`The thirstiest districts are <em>not</em> the ones with the saltiest creeks${rho<0?' (if anything, the opposite)':''}. The two problems show up in different places but share the same fix: keep water and pollutants on your property, not in the gutter.`
   ].filter(Boolean);
   $('#glance').innerHTML=g.map(t=>`<li>${t}</li>`).join('')})();
 const navs=$$('nav.top a').map(a=>[a,document.querySelector(a.getAttribute('href'))]);
